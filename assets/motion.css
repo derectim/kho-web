@@ -17,7 +17,7 @@
   }
   .kho-motion-word-mask > span { display: inline-block; }
   .kho-motion-photo {
-    transform: translate3d(0, var(--kho-photo-y, 0px), 0) scale(var(--kho-photo-scale, 1));
+    transform: scale(var(--kho-photo-scale, 1));
   }
   .kho-motion-photo-active { will-change: transform; }
 }

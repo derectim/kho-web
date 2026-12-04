@@ -38,7 +38,7 @@
     if (!main || reduce.matches || getComputedStyle(document.documentElement).getPropertyValue('--kho-motion-enabled').trim() !== '1') return;
     const wrapped = [];
     const photos = new Map();
-    const scrollEffects = [];
+    const photoTriggers = [];
     const pending = new Set();
     const entering = new Map();
     const events = new AbortController();
@@ -68,36 +68,23 @@
       if (!visibleLayout(frame)) continue;
       const img = frame.querySelector(':scope > img, :scope > a:only-child > img, :scope > picture:only-child > img');
       if (!img || frame.querySelector('figcaption')) continue;
-      const hero = frame.matches('.kho-hero');
-      const progress = {value: 0};
-      let height = 0;
-      let travel = 0;
-      function measure() {
-        height = Math.max(1, frame.clientHeight);
-        const mobile = window.innerWidth <= 680;
-        travel = hero ? Math.min(height * .30, mobile ? 124 : 220) : Math.min(height * .14, mobile ? 54 : 114);
+      function updateScale(trigger) {
+        // Progress stops at 1 when the frame reaches the centre, and reverses along the same path.
+        const remaining = 1 - trigger.progress;
+        const eased = remaining * remaining * (3 - 2 * remaining);
+        const zoom = window.innerWidth <= 680 ? .16 : .24;
+        img.style.setProperty('--kho-photo-scale', (1 + zoom * eased).toFixed(5));
       }
-      function paint() {
-        const y = hero ? travel * progress.value : travel * (2 * progress.value - 1);
-        // The hero's receding upper edge is already above the viewport. Interior frames need a little overscan.
-        const scale = hero ? 1 : 1 + 2 * Math.abs(y) / height;
-        img.style.setProperty('--kho-photo-y', y.toFixed(2) + 'px');
-        img.style.setProperty('--kho-photo-scale', scale.toFixed(4));
-      }
-      measure();
       frame.classList.add('kho-motion-photo-window');
       img.classList.add('kho-motion-photo');
       photos.set(frame, img);
-      const tween = gsap.to(progress, {
-        value: 1, ease: 'none', onUpdate: paint,
-        scrollTrigger: {
-          trigger: frame, start: hero ? 'top top' : 'top 96%', end: hero ? 'bottom top' : 'bottom 4%',
-          scrub: .6, onRefreshInit: measure, onRefresh: paint,
-          onToggle: self => img.classList.toggle('kho-motion-photo-active', self.isActive)
-        }
+      const trigger = ScrollTrigger.create({
+        trigger: frame, start: 'top bottom', end: 'center center',
+        onUpdate: updateScale, onRefresh: updateScale,
+        onToggle: self => img.classList.toggle('kho-motion-photo-active', self.isActive)
       });
-      scrollEffects.push(tween);
-      paint();
+      photoTriggers.push(trigger);
+      updateScale(trigger);
       resize?.observe(frame);
     }
 
@@ -223,11 +210,10 @@
       resize?.disconnect();
       cancelAnimationFrame(refreshFrame);
       for (const el of [...pending]) finish(el);
-      for (const tween of scrollEffects) { tween.scrollTrigger.kill(); tween.kill(); }
+      for (const trigger of photoTriggers) trigger.kill();
       for (const [frame, img] of photos) {
         img.classList.remove('kho-motion-photo', 'kho-motion-photo-active');
         frame.classList.remove('kho-motion-photo-window');
-        img.style.removeProperty('--kho-photo-y');
         img.style.removeProperty('--kho-photo-scale');
       }
       for (const frame of wrapped) frame.replaceWith(...frame.childNodes);
