@@ -17,6 +17,7 @@
     '.kho-booking > h2, .kho-pdf-media__other > h2, .kho-empty, .kho-support-copy > p'
   ].join(',');
   const cardTargets = '.kho-home-card, .kho-event-card, .kho-pdf-media-card, .kho-editorial-card, .kho-support-card';
+  const controlTargets = 'a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
   const frameTargets = [
     '.kho-hero, .kho-motion-frame, .ps-motion-window, .kho-pdf-media-card__photo',
     '.kho-story figure.wp-block-image:not(.kho-story-logo)',
@@ -133,7 +134,7 @@
       }
       pending.delete(el);
       observer.unobserve(el);
-      el.classList.remove('kho-motion-waiting', 'kho-motion-reveal');
+      el.classList.remove('kho-motion-waiting', 'kho-motion-reveal', 'kho-motion-action-reveal');
       for (const prop of ['--kho-enter-y', '--kho-enter-alpha', '--kho-enter-cut', '--kho-enter-side']) el.style.removeProperty(prop);
     }
 
@@ -144,6 +145,7 @@
       const visual = el.matches(frameTargets);
       const heading = el.matches('h1,h2,h3');
       const card = el.matches(cardTargets);
+      const actionable = card || el.closest(controlTargets) || el.querySelector(controlTargets);
       const hero = el.matches('.kho-hero');
       const oldLabel = el.getAttribute('aria-label');
       const original = el.textContent;
@@ -151,7 +153,7 @@
       let pieces = [];
       let restore = () => {};
       // Simple text-only headings can rise word by word without changing links, manual breaks or editor markup.
-      if (heading && !el.children.length && words.length >= 2 && words.length <= 8 && words.every(w => w.length <= 18)) {
+      if (!actionable && heading && !el.children.length && words.length >= 2 && words.length <= 8 && words.every(w => w.length <= 18)) {
         const fragment = document.createDocumentFragment();
         for (const text of original.split(/(\s+)/)) {
           if (!text.trim()) { fragment.append(document.createTextNode(text)); continue; }
@@ -173,13 +175,16 @@
       }
 
       el.classList.remove('kho-motion-waiting');
-      el.classList.add('kho-motion-reveal');
+      el.classList.add(actionable ? 'kho-motion-action-reveal' : 'kho-motion-reveal');
       const timeline = gsap.timeline({delay, onComplete: () => finish(el)});
       entering.set(el, {timeline, restore});
-      if (pieces.length) {
+      if (actionable) {
+        // A pointer press may focus the link before pointerup. Keep its painted and clickable boxes at rest.
+        timeline.fromTo(el, {'--kho-enter-alpha': .25}, {'--kho-enter-alpha': 1, duration: .8, ease: 'power2.out'});
+      } else if (pieces.length) {
         timeline.fromTo(pieces, {yPercent: 92, opacity: .14}, {yPercent: 0, opacity: 1, duration: 1.08, stagger: .075, ease: 'power3.out'});
       } else {
-        const y = visual ? 0 : (heading ? 58 : card ? 40 : 42);
+        const y = visual ? 0 : (heading ? 58 : 42);
         timeline.fromTo(el, {
           '--kho-enter-y': y + 'px', '--kho-enter-alpha': visual ? .42 : .08,
           '--kho-enter-cut': hero ? '66%' : heading ? '60%' : '0%',

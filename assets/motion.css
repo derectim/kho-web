@@ -2,6 +2,7 @@
 @media (prefers-reduced-motion: no-preference) {
   :root { --kho-motion-enabled: 1; }
   .kho-motion-waiting:not(:focus-within) { opacity: 0; }
+  .kho-motion-action-reveal:not(:focus-within) { opacity: var(--kho-enter-alpha, 1); }
   .kho-motion-reveal:not(:focus-within) {
     opacity: var(--kho-enter-alpha, 1);
     translate: 0 var(--kho-enter-y, 0px);
@@ -58,7 +59,7 @@
 }
 
 @media print {
-  .kho-motion-waiting, .kho-motion-reveal, .kho-motion-word-mask > span, .kho-motion-photo {
+  .kho-motion-waiting, .kho-motion-action-reveal, .kho-motion-reveal, .kho-motion-word-mask > span, .kho-motion-photo {
     opacity: 1 !important;
     translate: none !important;
     transform: none !important;
