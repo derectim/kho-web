@@ -78,14 +78,14 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
   align-items: center;
   gap: clamp(22px, 2.95vw, 43px);
 }
-.kho-brand { color: var(--text); flex: none; }
-.kho-brand, .kho-navigation a { font-size: clamp(14px, 1.25vw, 18px); }
+.kho-brand { flex: none; }
+.kho-brand, .kho-navigation a { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(14px, 1.25vw, 18px); }
 .kho-navigation {
   display: flex;
   align-items: center;
   gap: clamp(16px, 2.95vw, 43px);
 }
-.kho-navigation a[aria-current="page"] { color: var(--text); }
+.kho-brand[aria-current], .kho-navigation a[aria-current] { color: var(--text); }
 .kho-social {
   margin: 0 0 0 auto;
   padding: 0;
@@ -228,6 +228,19 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
 .kho-home-event-meta h3 { color: var(--text); margin-top: 5px; }
 .kho-home-event-meta :is(h3, .kho-home-event-performer) + p:not(.kho-home-event-performer) { margin-top: 5px; }
 .kho-home-event-meta small { display: block; margin-top: 4px; font-size: 14px; }
+.kho-home-event, .kho-event-card { position: relative; isolation: isolate; }
+.kho-home-event-actions a::after, .kho-event-card .kho-event-more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.kho-home-event-actions a:focus-visible::after, .kho-event-card .kho-event-more:focus-visible::after {
+  outline: 2px solid #aebafd;
+  outline-offset: -3px;
+}
+.kho-home-event-actions button, .kho-event-card .kho-event-ticket { position: relative; z-index: 2; }
 .kho-home-event-actions { margin-top: auto; padding: 18px 16.6% 0; }
 .kho-home-event-actions a { display: inline-block; margin: 0 0 34px 8%; }
 .kho-home-event-actions button {
@@ -1143,7 +1156,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
     color: var(--text);
   }
 
-  .kho-navigation a[aria-current="page"] {
+  .kho-navigation a[aria-current] {
     background: #7185e221;
     color: #adbbf8;
   }
@@ -1205,8 +1218,8 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
     stroke-linejoin: round;
   }
 
-  .kho-mobile-nav a[aria-current="page"] { color: #b1bffa; }
-  .kho-mobile-nav a[aria-current="page"] .kho-mobile-nav-icon { background: #7185e225; }
+  .kho-mobile-nav a[aria-current] { color: #b1bffa; }
+  .kho-mobile-nav a[aria-current] .kho-mobile-nav-icon { background: #7185e225; }
   .kho-mobile-nav a:active { background: #7185e219; }
   .kho-mobile-nav a:focus-visible { outline-offset: -2px; }
 
@@ -1220,6 +1233,10 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
   .kho-notice { bottom: calc(12px + var(--kho-mobile-bar)); }
 }
 </style>
+  <link rel="stylesheet" href="assets/motion.css">
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/motion.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -1308,7 +1325,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
                 <small>Симфонический концерт</small>
               </div>
               <div class="kho-home-event-actions">
-                <a href="#concert-vivaldi">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
+                <a href="#concert-vivaldi" aria-label="Подробнее — Вивальди. Времена года" draggable="false">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
               </div>
             </article>
             <article class="kho-home-card kho-home-event">
@@ -1319,7 +1336,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
                 <h3>Валентин<br>Малинин</h3><p>Сольный концерт</p>
               </div>
               <div class="kho-home-event-actions">
-                <a href="#concert-malinin">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
+                <a href="#concert-malinin" aria-label="Подробнее — Валентин Малинин" draggable="false">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
               </div>
             </article>
             <article class="kho-home-card kho-home-event kho-home-event-bottom">
@@ -1332,7 +1349,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
               </div>
               <img src="assets/home/event-tanabe.jpg" alt="" loading="lazy" width="713" height="505">
               <div class="kho-home-event-actions">
-                <a href="#concert-tanabe">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
+                <a href="#concert-tanabe" aria-label="Подробнее — Аяко Танабе" draggable="false">Подробнее &gt;</a><button type="button" data-preview="ticket">Купить билет</button>
               </div>
             </article>
           </div>
@@ -1630,7 +1647,7 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
       <p class="kho-event-type"></p>
     </div>
     <div class="kho-event-controls">
-      <a class="kho-event-more">Подробнее <span aria-hidden="true">&gt;</span></a>
+      <a class="kho-event-more" draggable="false">Подробнее <span aria-hidden="true">&gt;</span></a>
       <button type="button" class="kho-event-ticket" data-preview="ticket">Купить билет</button>
     </div>
   </article>
@@ -1679,7 +1696,9 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
         card.querySelector(".kho-event-description").innerHTML = concert.description;
         type.textContent = concert.type || "";
         type.hidden = !concert.type;
-        card.querySelector(".kho-event-more").href = "#concert-" + event;
+        const more = card.querySelector(".kho-event-more");
+        more.href = "#concert-" + event;
+        more.setAttribute("aria-label", "Подробнее — " + concert.title.replace(/<br>/g, " ").replace(/<[^>]+>/g, ""));
         group.append(fragment);
       });
     });
@@ -1735,16 +1754,28 @@ function updateHeader() {
   header.classList.toggle('is-scrolled', window.scrollY > 30 || views[0].hidden);
 }
 
+function currentNavRoute(route) {
+  if (!route || route === 'content' || route === 'home-title') return 'glavnaya';
+  if (route.startsWith('concert-') || route === 'upcoming-title') return 'afisha';
+  if (route.startsWith('project-') || route === 'projects-gallery') return 'projects';
+  if (route === 'media-gallery') return 'media';
+  if (route === 'biography-details') return 'biography';
+  if (route === 'support-options') return 'support';
+  return route;
+}
+
 function showRoute(moveFocus = false) {
   const route = location.hash.slice(1);
   const event = details.find(detail => detail.dataset.concertDetail === route);
   const key = event ? 'concert' : route === 'afisha' ? 'afisha' : 'home';
   const view = views.find(item => item.dataset.view === key);
+  const changedView = view.hidden || Boolean(event?.hidden);
 
   views.forEach(item => { item.hidden = item !== view; });
   details.forEach(detail => { detail.hidden = detail !== event; });
-  nav.querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + (event ? 'afisha' : route)) link.setAttribute('aria-current', 'page');
+  const current = currentNavRoute(route);
+  header.querySelectorAll('.kho-brand, .kho-navigation a').forEach(link => {
+    if (link.hash === '#' + current) link.setAttribute('aria-current', current === 'glavnaya' || route === 'afisha' ? 'page' : 'location');
     else link.removeAttribute('aria-current');
   });
 
@@ -1765,6 +1796,7 @@ function showRoute(moveFocus = false) {
     }
     updateHeader();
     refreshSliders();
+    if (changedView) window.dispatchEvent(new Event('kho:viewchange'));
   });
 }
 
@@ -1822,6 +1854,12 @@ menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') 
 nav.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
 closeNotice.addEventListener('click', hideNotice);
 document.addEventListener('click', event => {
+  const routeLink = event.target.closest('.kho-brand, .kho-navigation a, .kho-mobile-nav a, .kho-footer-brand, .kho-footer-nav a, a[href^="#concert-"]');
+  if (routeLink && routeLink.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    event.preventDefault();
+    showRoute(true);
+    return;
+  }
   const button = event.target.closest('button[data-preview]');
   if (!button) return;
   noticeTrigger = button;
@@ -1886,24 +1924,14 @@ showRoute();
     const links = [...mobileNav.querySelectorAll('a')];
 
     function updateCurrentTab() {
-      const route = window.location.hash;
-      let current = '#glavnaya';
-
-      if (route === '#afisha' || route.startsWith('#concert-')) current = '#afisha';
-      else if (route === '#projects' || route === '#projects-gallery' || route.startsWith('#project-')) current = '#projects';
-      else if (route === '#media' || route === '#media-gallery') current = '#media';
-
+      const route = location.hash.slice(1);
+      const current = currentNavRoute(route);
       for (const link of links) {
-        if (link.hash === current) link.setAttribute('aria-current', 'page');
+        if (link.hash === '#' + current) link.setAttribute('aria-current', current === 'glavnaya' || route === 'afisha' ? 'page' : 'location');
         else link.removeAttribute('aria-current');
       }
     }
 
-    mobileNav.addEventListener('click', event => {
-      const link = event.target.closest('a');
-      if (!link || link.hash !== window.location.hash) return;
-      if (link.hash === '#glavnaya' || link.hash === '#afisha') window.scrollTo(0, 0);
-    });
     window.addEventListener('hashchange', updateCurrentTab);
     updateCurrentTab();
   })();

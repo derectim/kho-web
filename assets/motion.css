@@ -1,0 +1,67 @@
+/* Content is visible by default. These classes are applied only after successful JS initialization. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --kho-motion-enabled: 1; }
+  .kho-motion-waiting:not(:focus-within) { opacity: 0; }
+  .kho-motion-reveal:not(:focus-within) {
+    opacity: var(--kho-enter-alpha, 1);
+    translate: 0 var(--kho-enter-y, 0px);
+    clip-path: inset(0 var(--kho-enter-side, 0%) var(--kho-enter-cut, 0%) 0);
+  }
+  .kho-motion-word-mask {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: top;
+    margin-block: -.13em;
+    padding-block: .13em;
+  }
+  .kho-motion-word-mask > span { display: inline-block; }
+  .kho-motion-photo {
+    transform: translate3d(0, var(--kho-photo-y, 0px), 0) scale(var(--kho-photo-scale, 1));
+  }
+  .kho-motion-photo-active { will-change: transform; }
+}
+.kho-motion-frame, .kho-motion-photo-window { overflow: clip; }
+.kho-event-hero > .kho-motion-frame { min-width: 0; align-self: start; }
+.kho-motion-frame > .kho-event-hero-photo, .kho-motion-cover > img { display: block; }
+.kho-motion-cover { width: fit-content; max-width: 100%; margin-bottom: clamp(20px, 3vw, 36px); }
+.kho-motion-cover > .kho-reading__cover { margin: 0; }
+.kho-reading__lead > header + .kho-motion-cover { margin-top: 20px; }
+
+@media (min-width: 761px) {
+  .kho-reading__lead--illustrated > header + .kho-motion-cover { margin-top: 0; }
+}
+
+.kho-editorial__portrait > .kho-motion-frame {
+  width: 74%;
+  margin-top: clamp(26px, 4vw, 58px);
+}
+
+.kho-editorial__ensemble > .kho-motion-frame {
+  margin-top: clamp(24px, 4.78vw, 69px);
+}
+
+.kho-editorial .kho-motion-frame > img {
+  width: 100%;
+  margin: 0;
+}
+
+@media (min-width: 851px) {
+  .kho-editorial__ensemble > .kho-motion-frame {
+    margin-top: clamp(24px, 4.78vw, 96px);
+  }
+}
+
+@media (max-width: 680px) {
+  .kho-editorial__portrait > .kho-motion-frame { width: 100%; }
+  .kho-editorial__achievements > .kho-motion-frame { width: min(100%, 370px); }
+  .kho-editorial__ensemble > .kho-motion-frame { margin-top: 0; }
+}
+
+@media print {
+  .kho-motion-waiting, .kho-motion-reveal, .kho-motion-word-mask > span, .kho-motion-photo {
+    opacity: 1 !important;
+    translate: none !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
